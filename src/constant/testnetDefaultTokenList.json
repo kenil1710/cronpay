@@ -1,0 +1,26 @@
+[
+    {
+        "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "chainId": 97,
+        "decimals": 18,
+        "logoURI": "/asset/tokenImages/eth.png",
+        "name": "Ethers",
+        "symbol": "ETH"
+    },
+    {
+        "address": "0x5ca64bF2D3BB69534D1eDe8198469527952559A1",
+        "chainId": 97,
+        "decimals": 18,
+        "logoURI": "/asset/tokenImages/usdt.png",
+        "name": "VUSDT2",
+        "symbol": "VUSDT2"
+    },
+    {
+        "address": "0xB8216dedb7Ec65B5246dFC80d035807c70b48B88",
+        "chainId": 97,
+        "decimals": 18,
+        "logoURI": "/asset/tokenImages/usdc.png",
+        "name": "VUSDT2",
+        "symbol": "VUSDT2"
+    }
+]
