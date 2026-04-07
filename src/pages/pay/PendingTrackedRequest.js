@@ -2,7 +2,7 @@ import { Box } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { ethers } from 'ethers';
 import React, { useEffect, useRef, useState } from 'react';
-import { useAccount, useChainId } from 'wagmi';
+import { useAccount } from 'wagmi';
 import { CPGABI } from '../../ABI/ABI';
 import { targetChainId, CPGAddress, defaultPageSize, initialTokenList, pageSizeLength } from '../../constant/constant';
 import ApproveRequestModal from '../../Modal/ApproveRequest';

@@ -1,6 +1,6 @@
-import { getDefaultConfig } from '@rainbow-me/rainbowkit';
 import { createPublicClient, defineChain } from 'viem';
-import { http } from 'wagmi';
+import { createConfig, http } from 'wagmi';
+import { injected, walletConnect } from 'wagmi/connectors';
 
 const chainId = Number(process.env.REACT_APP_CHAIN_ID);
 const rpcUrlRaw = process.env.REACT_APP_RPC_URL;
@@ -12,6 +12,13 @@ const explorerUrl = typeof explorerUrlRaw === 'string' ? explorerUrlRaw.replace(
 const nativeSymbolRaw = process.env.REACT_APP_NATIVE_TOKEN_SYMBOL;
 const nativeSymbol = typeof nativeSymbolRaw === 'string' ? nativeSymbolRaw.replace(/^"|"$/g, '') : 'ETH';
 const nativeDecimals = Number(process.env.REACT_APP_NATIVE_TOKEN_DECIMAL || 18);
+const walletConnectProjectIdRaw = process.env.REACT_APP_WALLETCONNECT_PROJECT_ID;
+const walletConnectProjectId = typeof walletConnectProjectIdRaw === 'string'
+  ? walletConnectProjectIdRaw.replace(/^"|"$/g, '').trim()
+  : '';
+const hasWalletConnectProjectId = Boolean(
+  walletConnectProjectId && walletConnectProjectId !== 'YOUR_PROJECT_ID'
+);
 
 export const chain = defineChain({
   id: chainId,
@@ -41,11 +48,12 @@ export const publicClient = createPublicClient({
   transport: http(rpcUrl),
 });
 
-// Set up wagmi config with RainbowKit
-export const config = getDefaultConfig({
-  appName: 'CronPay - Crypto Payment Gateway',
-  projectId: process.env.REACT_APP_WALLETCONNECT_PROJECT_ID || 'YOUR_PROJECT_ID',
+export const config = createConfig({
   chains: [chain],
+  connectors: [
+    injected(),
+    ...(hasWalletConnectProjectId ? [walletConnect({ projectId: walletConnectProjectId })] : []),
+  ],
   transports: {
     [chain.id]: http(rpcUrl),
   },

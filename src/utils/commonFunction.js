@@ -83,11 +83,14 @@ export async function checkConnectedWallet() {
 }
 
 export const shortenWalletAddress = (address) => {
-    if (address.length < 8) {
-        return address; // Return full address if it's too short to shorten
+    if (!address || typeof address !== 'string') {
+        return 'Unavailable';
     }
-    const start = address?.slice(0, 6); // Get first 4 characters
-    const end = address?.slice(-4); // Get last 4 characters
+    if (address.length < 8) {
+        return address;
+    }
+    const start = address.slice(0, 6);
+    const end = address.slice(-4);
     return `${start}...${end}`;
 };
 

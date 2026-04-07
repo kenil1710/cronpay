@@ -1,5 +1,5 @@
 import { DIRECT_PAYMENT, RECEIVE, SEND, TRACKED_PAYMENT } from "../constant/constant"
-import { coinIcon, directPaymentIcon, disputeIcon, getPaidIcon, homeIcon, onGoingIcon, receiveIcon, sendIcon, trackedPaymentIcon } from "../constant/icon"
+import { coinIcon, companyJobIcon, directPaymentIcon, disputeIcon, getPaidIcon, homeIcon, onGoingIcon, receiveIcon, sendIcon, trackedPaymentIcon } from "../constant/icon"
 
 export const navigation = [
     { id: 1, name: 'Home', href: '/', current: true, icon: homeIcon },
@@ -7,14 +7,16 @@ export const navigation = [
     { id: 3, name: 'Get Paid', href: '/get-paid', current: false, icon: getPaidIcon },
     { id: 4, name: 'On Going', href: '/on-going', current: false, icon: onGoingIcon },
     { id: 5, name: 'Dispute', href: '/dispute', current: false, icon: disputeIcon },
+    { id: 6, name: 'Company / Job', href: '/company-job', current: false, icon: companyJobIcon },
 ]
 export const adminNavigation = [
     { id: 1, name: 'Home', href: '/', current: true, icon: homeIcon },
-    { id: 6, name: 'Pay', href: '/pay', current: false, icon: coinIcon },
+    { id: 7, name: 'Pay', href: '/pay', current: false, icon: coinIcon },
     { id: 3, name: 'Get Paid', href: '/get-paid', current: false, icon: getPaidIcon },
     { id: 4, name: 'On Going', href: '/on-going', current: false, icon: onGoingIcon },
     { id: 5, name: 'My Dispute', href: '/dispute', current: false, icon: disputeIcon },
     { id: 2, name: 'All Disputes', href: '/admin-dispute', current: false, icon: disputeIcon },
+    { id: 6, name: 'Company / Job', href: '/company-job', current: false, icon: companyJobIcon },
 ]
 
 export const homeFilterData = [

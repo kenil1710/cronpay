@@ -4,8 +4,6 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useAccount, WagmiProvider } from 'wagmi';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { RainbowKitProvider, darkTheme } from '@rainbow-me/rainbowkit';
-import '@rainbow-me/rainbowkit/styles.css';
 import './App.css';
 import { ConnectWalletContext, CPGAddress, TokenContext, WalletAddressContext } from './constant/constant';
 import AdminDashboard from './pages/adminPanel/admin-dashboard/AdminDashboard';
@@ -14,6 +12,7 @@ import Home from './pages/dashboard/Home';
 import Dispute from './pages/dispute/Dispute';
 import ReportProblem from './pages/dispute/ReportProblem';
 import SupportCenter from './pages/dispute/SupportCenter';
+import CompanyJob from './pages/companyJob/CompanyJob';
 import GetPaid from './pages/getPaid/GetPaid';
 import Header from './pages/header/Header';
 import Navbar from './pages/header/Navbar';
@@ -58,8 +57,8 @@ const Layout = ({ children }) => {
   const { address: walletAddress } = useAccount();
   const loc = useLocation();
 
-  const userRoutes = ['/', '/home', '/pay', '/get-paid', '/dispute', '/on-going', '/dispute/report-problem', '/dispute/support-center'];
-  const adminRoutes = ['/', '/home', '/admin-dashboard', '/admin-dispute', '/pay', '/get-paid', '/dispute', '/on-going', '/dispute/report-problem', '/dispute/support-center'];
+  const userRoutes = ['/', '/home', '/pay', '/get-paid', '/company-job', '/dispute', '/on-going', '/dispute/report-problem', '/dispute/support-center'];
+  const adminRoutes = ['/', '/home', '/admin-dashboard', '/admin-dispute', '/pay', '/get-paid', '/company-job', '/dispute', '/on-going', '/dispute/report-problem', '/dispute/support-center'];
 
   const getAdminWalletAddress = async () => {
     try {
@@ -130,40 +129,39 @@ function App() {
   return (
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
-        <RainbowKitProvider theme={darkTheme({ accentColor: '#2563eb', accentColorForeground: 'white', borderRadius: 'large', overlayBlur: 'small' })}>
-          <ConnectWalletContext.Provider value={{ connected, setConnected, matchedNetId, setMatchedNetId }}>
-            <WalletAddressContext.Provider value={{ walletAddress, setWalletAddress, adminWalletAddress, setAdminWalletAddress, isAdmin, setIsAdmin }}>
-              <TokenContext.Provider value={{ tokenList, setTokenList }}>
-                <Router>
-                  <Layout>
-                    <Routes>
-                      {/* <Route exact path='/' element={<LandingPage />} /> */}
-                      <Route exact path='/home' element={<PrivateRoute><Home /></PrivateRoute>} />
-                      <Route exact path='/pay' element={<PrivateRoute><Pay /></PrivateRoute>} />
-                      <Route exact path='/get-paid' element={<PrivateRoute><GetPaid /></PrivateRoute>} />
-                      <Route exact path='/' element={<Login />} />
-                      <Route exact path='/dispute' element={<PrivateRoute><Dispute /></PrivateRoute>} />
-                      <Route exact path='/on-going' element={<PrivateRoute><OnGoing /></PrivateRoute>} />
+        <ConnectWalletContext.Provider value={{ connected, setConnected, matchedNetId, setMatchedNetId }}>
+          <WalletAddressContext.Provider value={{ walletAddress, setWalletAddress, adminWalletAddress, setAdminWalletAddress, isAdmin, setIsAdmin }}>
+            <TokenContext.Provider value={{ tokenList, setTokenList }}>
+              <Router>
+                <Layout>
+                  <Routes>
+                    {/* <Route exact path='/' element={<LandingPage />} /> */}
+                    <Route exact path='/home' element={<PrivateRoute><Home /></PrivateRoute>} />
+                    <Route exact path='/pay' element={<PrivateRoute><Pay /></PrivateRoute>} />
+                    <Route exact path='/get-paid' element={<PrivateRoute><GetPaid /></PrivateRoute>} />
+                    <Route exact path='/company-job' element={<PrivateRoute><CompanyJob /></PrivateRoute>} />
+                    <Route exact path='/' element={<Login />} />
+                    <Route exact path='/dispute' element={<PrivateRoute><Dispute /></PrivateRoute>} />
+                    <Route exact path='/on-going' element={<PrivateRoute><OnGoing /></PrivateRoute>} />
 
-                      {isAdmin && (
-                        <>
-                          <Route exact path="/admin-dashboard" element={<PrivateRoute><AdminDashboard /></PrivateRoute>} />
-                          <Route exact path="/admin-dispute" element={<PrivateRoute><AdminDispute /></PrivateRoute>} />
-                        </>
-                      )}
+                    {isAdmin && (
+                      <>
+                        <Route exact path="/admin-dashboard" element={<PrivateRoute><AdminDashboard /></PrivateRoute>} />
+                        <Route exact path="/admin-dispute" element={<PrivateRoute><AdminDispute /></PrivateRoute>} />
+                      </>
+                    )}
 
-                      <Route exact path='/create-account' element={<PrivateRoute><AccountRegistration /></PrivateRoute>} />
-                      <Route exact path="/dispute/report-problem" element={<PrivateRoute><ReportProblem /></PrivateRoute>} />
-                      <Route exact path="/dispute/support-center" element={<PrivateRoute><SupportCenter /></PrivateRoute>} />
-                      <Route path="*" element={<NotFound />} />
-                    </Routes>
-                    <ToastContainer theme="dark" position="bottom-right" />
-                  </Layout>
-                </Router>
-              </TokenContext.Provider>
-            </WalletAddressContext.Provider>
-          </ConnectWalletContext.Provider>
-        </RainbowKitProvider>
+                    <Route exact path='/create-account' element={<PrivateRoute><AccountRegistration /></PrivateRoute>} />
+                    <Route exact path="/dispute/report-problem" element={<PrivateRoute><ReportProblem /></PrivateRoute>} />
+                    <Route exact path="/dispute/support-center" element={<PrivateRoute><SupportCenter /></PrivateRoute>} />
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                  <ToastContainer theme="dark" position="bottom-right" />
+                </Layout>
+              </Router>
+            </TokenContext.Provider>
+          </WalletAddressContext.Provider>
+        </ConnectWalletContext.Provider>
       </QueryClientProvider>
     </WagmiProvider>
   );

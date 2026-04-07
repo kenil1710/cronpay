@@ -1,0 +1,552 @@
+CronPay Phase 1 — Company + Employee + Task Payment
+🎯 Goal
+Companies create tasks → assign to employees →
+ employee completes → company approves → payment released.
+No streaming, no tracker yet. Just task-based payments.
+
+👥 USER ROLES
+Two roles:
+1. Company
+creates organization
+adds employees
+creates tasks
+approves/rejects work
+raises dispute
+request refund
+2. Employee
+receives tasks
+submits work
+gets paid on approval
+can accept refund
+can raise dispute
+
+🧠 ONBOARDING FLOW
+First login
+User chooses:
+Join as Company
+Join as Employee
+
+If Company
+Fill:
+company name
+employee size
+wallet address (connected)
+Create:
+Company
+
+If Employee
+connect wallet
+enter name
+Employee joins company later OR invited.
+
+👥 EMPLOYEE MANAGEMENT
+Company dashboard:
+Employee list:
+Each employee:
+name
+wallet address
+hourly rate (optional)
+monthly salary (optional)
+status (active)
+
+Company can:
+add employee
+edit employee
+remove employee
+
+📋 TASK SYSTEM
+Company creates task:
+Fields:
+task title
+description
+assign employee
+amount
+deadline (optional)
+When created:
+Task status:
+PENDING
+Employee gets notification.
+
+👷 EMPLOYEE FLOW
+Employee receives task:
+Can:
+accept task
+reject task (optional)
+When working:
+Employee clicks:
+Submit task
+Adds:
+message
+link / proof
+Status:
+SUBMITTED
+
+✅ COMPANY APPROVAL FLOW
+Company sees submitted task.
+Options:
+Approve
+Status:
+APPROVED
+Payment released to employee.
+
+Reject
+Status:
+REJECTED
+Employee edits & resubmits.
+
+Raise dispute
+Status:
+DISPUTED
+Manual resolution.
+
+💸 PAYMENT FLOW
+When task created:
+Amount is:
+LOCKED
+Not paid yet.
+
+When approved:
+LOCKED → RELEASED
+Funds sent to employee wallet.
+
+🔁 REFUND FLOW
+If company wants refund:
+Company clicks:
+Request Refund
+Employee gets notification.
+Employee options:
+Accept refund → money back to company
+Reject → dispute raised
+
+🔔 NOTIFICATIONS
+Employee notified:
+task assigned
+task approved
+task rejected
+refund request
+Company notified:
+task submitted
+refund response
+
+🗄️ BACKEND STRUCTURE
+You need:
+
+Companies table
+id
+name
+ownerWallet
+employeeSize
+createdAt
+
+Employees table
+id
+companyId
+name
+wallet
+status
+createdAt
+
+Tasks table
+id
+companyId
+employeeId
+title
+description
+amount
+status
+deadline
+createdAt
+status:
+pending
+submitted
+approved
+rejected
+disputed
+
+Submissions table
+id
+taskId
+message
+attachments
+submittedAt
+
+Payments table
+id
+taskId
+amount
+status
+locked/released/refund
+txHash
+
+🔁 TASK STATE FLOW
+CREATE → PENDING
+EMPLOYEE SUBMIT → SUBMITTED
+COMPANY APPROVE → PAID
+COMPANY REJECT → PENDING
+DISPUTE → DISPUTED
+REFUND → REFUNDED
+
+⚙️ BACKEND APIS
+Company:
+create company
+add employee
+create task
+approve task
+reject task
+request refund
+Employee:
+get tasks
+submit task
+accept refund
+reject refund
+
+💸 SMART CONTRACT ROLE
+Contract handles:
+lock funds
+release funds
+refund funds
+Backend only triggers.
+
+🔐 SECURITY
+Rules:
+payment only to assigned employee
+amount fixed per task
+refund needs employee approval
+company cannot change after submit 
+⚡ FLOW SUMMARY
+Company:
+create task → assign → lock funds
+Employee:
+complete → submit
+Company:
+approve → pay employee
+
+
+
+================ BACKEND IMPLEMENTATION OVERVIEW ================
+
+Overview
+This backend is absolutely possible and is the right next step.
+Right now the frontend is carrying too much responsibility: task creation, task metadata handling, escrow flow coordination, status tracking, and IPFS fetch logic. Once we introduce a backend, the frontend can become much thinner and more reliable.
+
+Recommended Phase 1 Architecture
+1. Frontend
+- Connect wallet
+- Show company dashboard and employee dashboard
+- Create task forms, submission forms, notifications UI
+- Call backend APIs for business data
+- Trigger contract actions only when needed
+
+2. Backend API
+- Manage companies, employees, tasks, submissions, payment records, notifications
+- Validate role-based permissions
+- Store task details in database instead of depending on IPFS for core business flow
+- Keep blockchain transaction references like escrowId, txHash, contractAddress, chainId
+- Optionally listen to on-chain events and sync them into database
+
+3. Database
+- PostgreSQL is the best fit for this Phase 1 system
+- Good for relational entities like company -> employees -> tasks -> submissions -> payments
+
+4. Smart Contract
+- Keep contract focused only on escrow money movement
+- Lock funds
+- Release funds
+- Refund funds
+- Raise and resolve disputes
+- Avoid storing large business metadata on-chain
+
+Best Direction After Backend Introduction
+For this new architecture, I would recommend reducing or removing IPFS from the core task flow.
+Reason:
+- Task title, description, proof links, status, submission notes, employee assignments, notifications, and audit flow are all application data, not trust-critical payment data
+- This data is easier to manage, search, edit, paginate, and validate in backend + database
+- IPFS adds fetch dependency, hash verification complexity, and debugging overhead
+
+Better Contract Model
+Instead of storing full metadataURI and metadataHash for every task escrow, the contract can be simplified to something like:
+- company address
+- employee address
+- amount
+- taskId or backend reference id
+- status flags
+- createdAt / deadline if really needed
+
+Suggested contract direction:
+createEscrow(employee, amount, backendTaskId)
+releasePayment(escrowId)
+requestRefund(escrowId)
+approveRefund(escrowId)
+raiseDispute(escrowId)
+resolveDispute(escrowId, payEmployee)
+
+Then backend stores the full task record and maps:
+- task.id
+- escrowId
+- txHash
+- contractAddress
+
+This gives us a cleaner split:
+- blockchain = money truth
+- backend = business truth
+
+How Backend Flow Would Work
+1. Company signs in with wallet
+- backend verifies wallet signature
+- backend creates session or JWT token
+
+2. Company creates organization
+- backend saves company record
+
+3. Company adds employees
+- backend saves employee rows
+- invitation flow can be added later
+
+4. Company creates task
+- backend creates task row with status = pending_draft or pending_funding
+- backend returns taskId
+
+5. Company funds task escrow
+- frontend calls contract createEscrow using employee wallet, amount, and backendTaskId if contract supports it
+- backend stores escrowId and txHash after confirmation
+- task status becomes pending
+
+6. Employee sees assigned task
+- backend returns employee tasks by wallet
+
+7. Employee submits work
+- backend stores message, proof links, attachments
+- task status becomes submitted
+
+8. Company approves
+- frontend or backend-triggered service calls releasePayment
+- backend updates payment + task status after chain confirmation
+
+9. Refund and dispute
+- backend tracks request status and mirrors contract state
+- contract remains the money settlement layer
+
+Recommended Backend Stack
+Option A: Node.js + Express + PostgreSQL + Prisma
+This is the best option if you want fast integration with the current frontend team and JS ecosystem.
+
+Recommended modules:
+- Express or NestJS
+- Prisma ORM
+- PostgreSQL
+- JWT auth with wallet signature verification
+- viem or ethers for blockchain interaction
+- cron jobs / worker for chain sync
+- multer or cloud storage for proof files
+
+Suggested Backend Modules
+1. Auth module
+- wallet nonce
+- sign message
+- verify signature
+- issue JWT
+
+2. Company module
+- create company
+- get company profile
+- update company
+
+3. Employee module
+- add employee
+- list employees
+- update employee
+- remove employee
+
+4. Task module
+- create task
+- assign employee
+- get company tasks
+- get employee tasks
+- update status
+
+5. Submission module
+- submit task
+- resubmit task
+- fetch submission history
+
+6. Payment module
+- create escrow record
+- map task to escrowId
+- store txHash
+- update released / refund / dispute status
+
+7. Notification module
+- task assigned
+- task submitted
+- task approved
+- refund requested
+- dispute raised
+
+Database Shape Recommendation
+You already listed the right tables. I would refine them slightly like this:
+
+companies
+- id
+- name
+- owner_wallet
+- employee_size
+- created_at
+- updated_at
+
+employees
+- id
+- company_id
+- wallet
+- name
+- status
+- hourly_rate
+- monthly_salary
+- created_at
+- updated_at
+
+tasks
+- id
+- company_id
+- employee_id
+- title
+- description
+- amount
+- deadline
+- status
+- escrow_id nullable
+- contract_address nullable
+- chain_id nullable
+- created_by
+- created_at
+- updated_at
+
+task_submissions
+- id
+- task_id
+- message
+- attachments_json
+- submitted_by
+- submitted_at
+
+payments
+- id
+- task_id
+- escrow_id
+- amount
+- status
+- tx_hash
+- release_tx_hash
+- refund_tx_hash
+- contract_address
+- created_at
+- updated_at
+
+notifications
+- id
+- user_wallet
+- type
+- title
+- body
+- read_status
+- task_id nullable
+- created_at
+
+API Design Suggestion
+Auth
+- POST /auth/nonce
+- POST /auth/verify
+
+Company
+- POST /companies
+- GET /companies/me
+- PATCH /companies/me
+
+Employees
+- POST /employees
+- GET /employees
+- PATCH /employees/:id
+- DELETE /employees/:id
+
+Tasks
+- POST /tasks
+- GET /tasks/company
+- GET /tasks/employee
+- GET /tasks/:id
+- PATCH /tasks/:id/approve
+- PATCH /tasks/:id/reject
+- PATCH /tasks/:id/refund-request
+
+Submissions
+- POST /tasks/:id/submissions
+- GET /tasks/:id/submissions
+
+Payments
+- POST /payments/escrow-created
+- PATCH /payments/:taskId/released
+- PATCH /payments/:taskId/refund
+- PATCH /payments/:taskId/dispute
+
+Notifications
+- GET /notifications
+- PATCH /notifications/:id/read
+
+Contract Integration Strategy
+There are 2 good options:
+
+Option 1. Frontend sends transactions, backend records results
+- easiest for Phase 1
+- user wallet signs transactions directly
+- backend stores task/payment state after tx success
+
+Option 2. Backend watches chain events and updates state automatically
+- better long term
+- backend listens to EscrowCreated, PaymentReleased, RefundRequested, RefundApproved, DisputeRaised, DisputeResolved
+- keeps DB synchronized with chain truth
+
+Best practical plan:
+Start with Option 1, then add event listener sync in Phase 1.5.
+
+What Should Change In Frontend Later
+After backend starts, frontend should stop treating blockchain as the primary data source for UI.
+Instead:
+- frontend loads companies, employees, tasks, submissions, notifications from backend APIs
+- frontend only interacts with contract for payment operations
+- frontend shows escrow / tx status based on backend data
+
+This will fix many current issues:
+- no need to loop through all escrows for UI rendering
+- no dependency on metadata gateway for showing task details
+- easier filtering by employee/company/task status
+- easier pagination and search
+- easier notification management
+
+Minimum Viable Backend Milestone
+Phase 1 MVP should include:
+- wallet auth
+- company creation
+- employee management
+- task CRUD basic flow
+- task submission flow
+- payment record mapping with escrowId and txHash
+- notifications table and API
+- simple admin dispute status tracking
+
+Final Recommendation
+Yes, this is possible.
+And yes, backend should become the primary business layer.
+If we are moving seriously into backend-driven architecture, I recommend:
+- keep escrow smart contract for fund custody only
+- move task metadata and proof data to backend database
+- remove IPFS from the main task workflow unless there is a strong decentralization requirement
+- redesign contract slightly to use backendTaskId instead of metadataURI + metadataHash
+
+Suggested next execution order
+1. Freeze the Phase 1 backend scope
+2. Finalize new contract model for backend-driven flow
+3. Design PostgreSQL schema
+4. Scaffold Node.js backend
+5. Implement wallet auth
+6. Implement company and employee APIs
+7. Implement task and submission APIs
+8. Integrate escrow creation and payment status mapping
+9. Update frontend to use backend APIs first, contract second
